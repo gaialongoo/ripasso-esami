@@ -656,8 +656,14 @@ async function gh(path, opt, token) {
   if (opt.body) h["Content-Type"] = "application/json";
   const r = await fetch("https://api.github.com" + path, Object.assign({}, opt, {headers: h, cache: "no-store"}));
   if (!r.ok) {
-    const e = new Error(r.status === 401 ? "token non valido o scaduto" : r.status === 403 || r.status === 404 ? "il token non ha il permesso «gist»" : "GitHub ha risposto " + r.status);
-    e.status = r.status; throw e;
+    let gm = ""; try { gm = (await r.json()).message || ""; } catch (e) {}
+    const limite = r.status === 429 || (r.status === 403 && (r.headers.get("x-ratelimit-remaining") === "0" || /rate limit/i.test(gm)));
+    const e = new Error(r.status === 401 ? "token non valido, scaduto o revocato: scollega e ricollega con un token nuovo"
+      : limite ? "troppe richieste a GitHub, riprovo più tardi"
+      : r.status === 403 ? "il token non ha il permesso «gist»" + (gm ? " (" + gm + ")" : "")
+      : r.status === 404 ? "Gist non trovato (cancellato o token senza permesso «gist»)"
+      : "GitHub ha risposto " + r.status + (gm ? ": " + gm : ""));
+    e.status = r.status; e.limite = limite; throw e;
   }
   return r.status === 204 ? null : r.json();
 }
@@ -726,7 +732,15 @@ async function sincronizza() {
     statoSync("corso");
     try {
       if (SCELTA) { syncMuto = true; salva(); syncMuto = false; }
-      const remoto = await leggiGist(c), rm = remoto.materie || {};
+      let remoto;
+      try { remoto = await leggiGist(c); }
+      catch (e) {
+        if (e.status !== 404) throw e;
+        /* il Gist salvato non esiste più (cancellato o di un altro account): lo ritrovo o ne creo uno nuovo */
+        c.gist = await trovaGist(c.token); setCfgSync(c);
+        remoto = await leggiGist(c);
+      }
+      const rm = remoto.materie || {};
       const out = {versione: 1, aggiornato: Date.now(), materie: {}};
       let cambiataQui = false;
       for (const m of MATERIE) {
