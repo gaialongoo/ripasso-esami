@@ -650,6 +650,13 @@ const SYNC_K = "quiz-sync", GIST_FILE = "quiz-progressi.json";
 const cfgSync = () => { try { return JSON.parse(localStorage.getItem(SYNC_K) || "null"); } catch (e) { return null; } };
 const setCfgSync = c => { try { if (c) localStorage.setItem(SYNC_K, JSON.stringify(c)); else localStorage.removeItem(SYNC_K); } catch (e) {} };
 let SYNC = {fase: "", quando: 0, msg: ""}, syncCorsa = null, syncAncora = false, syncMuto = false;
+/* GitHub limita le scritture sui Gist (~80 al minuto, ~500 all'ora): al massimo una sincronizzazione automatica al minuto,
+   scrittura solo se il contenuto cambia davvero, e dopo un "troppe richieste" ci si ferma fino all'ora indicata da GitHub */
+const SYNC_FERMO_K = "quiz-sync-fermo", SYNC_PASSO = 60e3;
+let syncUltima = 0, syncTimer = null;
+const syncFermo = () => +(localStorage.getItem(SYNC_FERMO_K) || 0);
+/* JSON con le chiavi in ordine: due copie uguali nel contenuto danno lo stesso testo anche se costruite in ordine diverso */
+const canon = x => JSON.stringify(x, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, q) => (o[q] = v[q], o), {}) : v);
 async function gh(path, opt, token) {
   opt = opt || {};
   const h = {Authorization: "Bearer " + token, Accept: "application/vnd.github+json"};
@@ -663,7 +670,12 @@ async function gh(path, opt, token) {
       : r.status === 403 ? "il token non ha il permesso «gist»" + (gm ? " (" + gm + ")" : "")
       : r.status === 404 ? "Gist non trovato (cancellato o token senza permesso «gist»)"
       : "GitHub ha risposto " + r.status + (gm ? ": " + gm : ""));
-    e.status = r.status; e.limite = limite; throw e;
+    e.status = r.status; e.limite = limite;
+    if (limite) {   // quanto aspettare: Retry-After, poi X-RateLimit-Reset, altrimenti un quarto d'ora
+      const ra = +r.headers.get("retry-after"), rs = +r.headers.get("x-ratelimit-reset");
+      e.attesa = Math.min(3600e3, Math.max(60e3, ra ? ra * 1000 : rs ? rs * 1000 - Date.now() : 15 * 60e3));
+    }
+    throw e;
   }
   return r.status === 204 ? null : r.json();
 }
@@ -728,6 +740,10 @@ function descriviSync() {
 async function sincronizza() {
   const c = cfgSync(); if (!c || !c.gist) return;
   if (syncCorsa) { syncAncora = true; return syncCorsa; }
+  const fermo = syncFermo();
+  if (Date.now() < fermo) { statoSync("errore", "troppe richieste a GitHub: riprendo da solo alle " + new Date(fermo).toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})); syncPresto(); return; }
+  if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+  syncUltima = Date.now();
   syncCorsa = (async () => {
     statoSync("corso");
     try {
@@ -750,8 +766,8 @@ async function sincronizza() {
         const u = unisci(loc, rm[m.key]);
         out.materie[m.key] = u;
         if (!loc && !rm[m.key]) continue;
-        const prima = JSON.stringify(loc ? {it: loc.it, dr: loc.dr, log: (loc.log || []).length} : {});
-        const dopo = JSON.stringify({it: u.it, dr: u.dr, log: u.log.length});
+        const prima = canon(loc ? {it: loc.it, dr: loc.dr, log: (loc.log || []).length} : {});
+        const dopo = canon({it: u.it, dr: u.dr, log: u.log.length});
         if (SCELTA && m.key === D.key) {
           /* materia aperta: aggiorno S sul posto, senza staccare la bozza dell'esercizio aperto */
           S.it = u.it; S.log = u.log; S.last = u.last; S.az = u.az;
@@ -764,7 +780,7 @@ async function sincronizza() {
           if (!SCELTA) cambiataQui = true;
         }
       }
-      const vecchio = JSON.stringify(rm), nuovo = JSON.stringify(out.materie);
+      const vecchio = canon(rm), nuovo = canon(out.materie);
       if (vecchio !== nuovo) await gh("/gists/" + c.gist, {method: "PATCH", body: JSON.stringify({files: {[GIST_FILE]: {content: JSON.stringify(out)}}})}, c.token);
       statoSync("ok");
       if (cambiataQui) {
@@ -773,19 +789,33 @@ async function sincronizza() {
         else intestazione();
       }
     } catch (e) {
-      if (e.status) statoSync("errore", e.message);
+      if (e.limite) {
+        const fino = Date.now() + e.attesa;
+        try { localStorage.setItem(SYNC_FERMO_K, String(fino)); } catch (x) {}
+        statoSync("errore", "troppe richieste a GitHub: riprendo da solo alle " + new Date(fino).toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"}));
+        syncPresto();
+      }
+      else if (e.status) statoSync("errore", e.message);
       else statoSync("offline");   // fetch fallito: niente rete (si riprova da soli quando torna)
     } finally {
       syncCorsa = null;
-      if (syncAncora) { syncAncora = false; setTimeout(sincronizza, 500); }
+      if (syncAncora) { syncAncora = false; syncPresto(); }
     }
   })();
   return syncCorsa;
 }
-const syncPresto = debounce(sincronizza, 4000);
+/* sincronizzazione automatica: parte almeno 4 s dopo l'ultima modifica e al più una volta al minuto (o quando finisce la pausa imposta da GitHub) */
+function syncPresto() {
+  if (syncTimer || !cfgSync()) return;
+  const att = Math.max(4000, syncUltima + SYNC_PASSO - Date.now(), syncFermo() - Date.now() + 1000);
+  syncTimer = setTimeout(() => { syncTimer = null; sincronizza(); }, att);
+}
 let APERTO = null;   // id dell'esercizio aperto nel banco (la sua bozza non viene sostituita dal remoto)
 window.addEventListener("online", () => sincronizza());
-document.addEventListener("visibilitychange", () => sincronizza());
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { if (syncTimer) sincronizza(); }   // si esce dalla scheda: invio subito le modifiche in attesa
+  else if (Date.now() - syncUltima > 30e3) sincronizza();   // si torna: aggiorno se l'ultima volta non è recentissima
+});
 function pannelloSync(el) {
   const c = cfgSync();
   const url = "https://github.com/settings/tokens/new?scopes=gist&description=" + encodeURIComponent("Ripasso esami");
