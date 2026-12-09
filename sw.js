@@ -1,7 +1,7 @@
 /* service worker del sito di ripasso: funziona anche offline.
    La pagina arriva prima dalla rete (così gli aggiornamenti si vedono subito) e, senza rete, dalla cache;
    le librerie dai CDN vengono dalla cache e si aggiornano in sottofondo. VERSIONE la scrive genera_quiz.py. */
-const VERSIONE = "88ba69c6f4";
+const VERSIONE = "962b59a0f9";
 const CACHE = "ripasso-" + VERSIONE;
 const PAGINE = ["./", "index.html", "manifest.webmanifest", "icona-192.png", "icona-512.png"];
 const LIBRERIE = [

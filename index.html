@@ -186,7 +186,101 @@ main.lab{max-width:none;padding:10px 14px 12px}
   .dg-pv{position:sticky;top:0}
   .dg-pv .preview{max-height:calc(var(--lab-h,80vh) - 150px)}
 }
-@media (max-width:899px){
+/* scelta della vista nei diagrammi: solo editor, affiancati, solo anteprima */
+.dg-bar{display:inline-flex;gap:2px;background:var(--soft);border-radius:999px;padding:3px;margin:0 0 10px}
+.dg-bar button{border:0;background:none;padding:4px 12px;border-radius:999px;cursor:pointer;font-size:13px;color:var(--muted);font-weight:600}
+.dg-bar button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.dg.dgv-ed .dg-pv .preview{display:none}
+.dg.dgv-pv .dg-ed{display:none}
+.dg.dgv-pv .dg-pv .preview{max-height:none}
+.dg.dgv-ed .dg-pv,.dg.dgv-pv .dg-pv{position:static}
+@container (min-width:620px){ .dg.dgv-ed,.dg.dgv-pv{grid-template-columns:minmax(0,1fr)} }
+/* pulsante per ingrandire un diagramma */
+.preview,.diagram{position:relative}
+.zoom-b{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:10px;border:1px solid #ddd;background:rgba(255,255,255,.92);color:#333;cursor:pointer;font-size:17px;line-height:1;display:grid;place-items:center;opacity:.8}
+.zoom-b:hover{opacity:1;border-color:var(--acc)}
+.zoom{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}
+.zoom-bar{flex:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.zoom-bar .sp{flex:1}
+.zoom-p{min-width:48px;text-align:center;font-size:13px;color:var(--muted)}
+.zoom-area{flex:1;overflow:auto;background:#fff;touch-action:none;cursor:grab}
+.zoom-area:active{cursor:grabbing}
+.zoom-c{display:grid;place-items:center;min-width:100%;min-height:100%;width:max-content;padding:20px}
+.zoom-c svg{max-width:none!important;display:block}
+/* quadro d'insieme delle storie: tutti i modelli in una schermata */
+.quadro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
+.q-card{border:1.5px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.q-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--soft)}
+.q-h b{font-size:14.5px}
+.q-h .muted{font-size:12.5px;flex:1;min-width:0}
+.q-b{padding:8px 10px}
+.q-b .preview{margin:0;max-height:380px;overflow:auto}
+.q-b .story-card{background:var(--soft);margin:0 0 6px}
+.q-b .crc{width:auto;min-width:160px;max-width:100%}
+.q-txt{white-space:pre-wrap;font-size:13.5px;max-height:220px;overflow:auto}
+.q-b pre.code{max-height:260px;overflow:auto;margin:0}
+/* editor del diagramma delle classi */
+.cl-tabs{display:flex;gap:2px;margin:0 0 10px;border-bottom:1.5px solid var(--line)}
+.cl-tabs button{border:0;background:none;padding:7px 12px;cursor:pointer;font-weight:650;font-size:14px;color:var(--muted);border-bottom:2.5px solid transparent;margin-bottom:-1.5px}
+.cl-tabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
+.cl-tabs .nb{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:99px;background:var(--soft);font-size:11.5px;text-align:center}
+.cl-tabs button.on .nb{background:var(--acc);color:#fff}
+.cl-add{display:flex;gap:6px;margin-bottom:8px}
+.cl-add input{flex:1;min-width:0}
+.mini-b{flex:none;width:30px;height:30px;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer;color:var(--muted);font-size:13px;display:grid;place-items:center;padding:0}
+.mini-b:hover:not(:disabled){border-color:var(--acc);color:var(--ink)}
+.mini-b:disabled{opacity:.35;cursor:default}
+.mini-b.del:hover{border-color:var(--bad);color:var(--bad)}
+.ed-row.cls{display:block;padding:6px 8px}
+.cls-h{display:flex;gap:5px;align-items:center}
+.cls-h input[type=text]{flex:1;min-width:80px;font-weight:650}
+.cls-h label.ck{font-size:12.5px}
+.cls-info{font-size:12px;color:var(--muted);white-space:nowrap}
+.cls-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:6px;margin-top:6px}
+.cls-b label{font-size:12.5px;font-weight:650;display:block}
+.cls-b label span{font-weight:400;color:var(--muted);font-size:11.5px}
+.cls-b textarea{min-height:44px;resize:none;overflow:hidden;font:13px/1.5 ui-monospace,Consolas,monospace;margin-top:2px}
+.ed-row.cls.z .cls-b{display:none}
+.ed-row.rel{display:block;padding:7px 8px}
+.rel-1,.rel-2{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rel-1 select,.rel-1 input{flex:1 1 110px;min-width:0;width:auto}
+.rel-1 .rt{flex:1.3 1 130px}
+.rel-2{margin-top:6px}
+.rel-2 input{flex:1 1 80px;min-width:0;width:auto}
+.rel-2 input.rl{flex:2 1 150px}
+.rel-f{font-size:12.5px;color:var(--muted);margin-top:5px}
+/* tablet e touch: comandi più grandi, schede che scorrono in orizzontale invece di andare a capo */
+@media (pointer:coarse){
+  .btn{min-height:40px}
+  .btn.sm{padding:7px 14px;min-height:36px;font-size:14px}
+  nav.tabs button{padding:8px 14px}
+  .ws-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .ws-tabs::-webkit-scrollbar{display:none}
+  .ws-tabs button{padding:9px 14px;font-size:14.5px;white-space:nowrap;flex:none}
+  .dg-bar button{padding:8px 14px;font-size:14px}
+  input[type=text],input[type=search],input[type=number],select,textarea{font-size:16px;padding:9px 11px}
+  label.ck{font-size:14px;gap:8px}
+  label.ck input{width:20px;height:20px}
+  .ed-row [data-del]{min-width:42px}
+  .mini-b{width:40px;height:40px;font-size:15px}
+  .cl-tabs button{padding:10px 14px;font-size:15px}
+  .cls-b textarea{font-size:15px}
+  .grade{min-height:48px}
+  .lab-g{grid-template-columns:minmax(260px,var(--sx,42%)) 22px minmax(0,1fr)}
+  .lab-g.chiuso{grid-template-columns:0 22px minmax(0,1fr)}
+  .splitter i{width:6px;height:64px}
+  .zoom-b{opacity:1;width:40px;height:40px}
+}
+/* tablet in verticale: testo sopra, lavoro sotto, divisorio trascinabile in altezza; la pagina non scorre */
+@media (min-width:600px) and (max-width:899px){
+  main.lab{padding:8px 10px 10px}
+  .lab-g{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(110px,var(--sy,36%)) 20px minmax(0,1fr)}
+  .lab-g.chiuso{grid-template-columns:minmax(0,1fr);grid-template-rows:0 20px minmax(0,1fr)}
+  .splitter{cursor:row-resize}
+  .splitter i{width:64px;height:6px}
+  .pane-h h2.q{-webkit-line-clamp:2}
+}
+@media (max-width:599px){
   main.lab{padding:8px 10px 60px}
   .lab-g,.lab-g.chiuso{display:flex;flex-direction:column;height:auto;gap:10px}
   .lab-g.chiuso .pane-l{visibility:visible}
@@ -564,7 +658,57 @@ function abbellisci(el) {
     try { renderMathInElement(el, {delimiters: [{left: "\\[", right: "\\]", display: true}, {left: "$", right: "$", display: false}], throwOnError: false, ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]}); } catch (e) {}
   }
   if (window.hljs) $$("pre.code code", el).forEach(c => { if (!c.dataset.hl) { try { hljs.highlightElement(c); } catch (e) {} c.dataset.hl = 1; } });
+  $$(".diagram", el).forEach(x => { if (x.querySelector("svg") && !x.querySelector(".zoom-b")) x.insertAdjacentHTML("beforeend", '<button type="button" class="zoom-b" title="ingrandisci (anche con doppio clic)">⤢</button>'); });
 }
+const TOCCO = matchMedia("(pointer:coarse)").matches;
+/* diagramma a tutto schermo: pizzico o Ctrl+rotella per lo zoom, trascina per spostarti */
+function ingrandisci(sorg) {
+  const svg0 = sorg && sorg.querySelector("svg"); if (!svg0) return;
+  const r0 = svg0.getBoundingClientRect(), vb = (svg0.getAttribute("viewBox") || "").split(/[\s,]+/).map(Number);
+  const w = vb[2] || r0.width || 600, h = vb[3] || r0.height || 400;
+  const svg = svg0.cloneNode(true);
+  svg.removeAttribute("style"); svg.removeAttribute("width"); svg.removeAttribute("height");
+  if (!svg.getAttribute("viewBox")) svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  const tit = sorg.closest(".q-card")?.querySelector(".q-h b")?.textContent || $("#wtabs button.on")?.textContent || "Diagramma";
+  const m = document.createElement("div"); m.className = "zoom";
+  m.innerHTML = `<div class="zoom-bar"><b>${esc(sorg.closest(".solution") ? "Soluzione" : tit)}</b><span class="muted" style="font-size:12.5px">${TOCCO ? "pizzica per lo zoom, trascina per spostarti" : "Ctrl + rotella per lo zoom, trascina per spostarti"}</span><span class="sp"></span>
+    <button class="btn sm" data-z="-" title="riduci">−</button><span class="zoom-p"></span><button class="btn sm" data-z="+" title="ingrandisci">+</button>
+    <button class="btn sm" data-z="fit">Adatta</button><button class="btn sm pri" data-z="x">Chiudi ✕</button></div>
+    <div class="zoom-area"><div class="zoom-c"></div></div>`;
+  document.body.appendChild(m);
+  const area = $(".zoom-area", m); $(".zoom-c", m).appendChild(svg);
+  let k = 1;
+  const imposta = (nk, cx, cy) => {   // cx, cy: punto dell'area che resta fermo
+    const r = area.getBoundingClientRect(); cx ??= r.width / 2; cy ??= r.height / 2;
+    nk = Math.min(8, Math.max(0.15, nk));
+    const px = (area.scrollLeft + cx) / k, py = (area.scrollTop + cy) / k;
+    k = nk; svg.style.width = w * k + "px"; svg.style.height = h * k + "px";
+    area.scrollLeft = px * k - cx; area.scrollTop = py * k - cy;
+    $(".zoom-p", m).textContent = Math.round(k * 100) + "%";
+  };
+  const adatta = () => { const r = area.getBoundingClientRect(); k = 1; imposta(Math.min(3, (r.width - 40) / w, (r.height - 40) / h)); area.scrollLeft = area.scrollTop = 0; };
+  const chiudi = () => { m.remove(); document.removeEventListener("keydown", tastiZ, true); };
+  const tastiZ = e => { if (e.key === "Escape") { e.stopPropagation(); chiudi(); } else if (e.key === "+" || e.key === "=") imposta(k * 1.25); else if (e.key === "-") imposta(k / 1.25); };
+  document.addEventListener("keydown", tastiZ, true);
+  $(".zoom-bar", m).onclick = e => { const z = e.target.closest("[data-z]")?.dataset.z; if (z === "x") chiudi(); else if (z === "fit") adatta(); else if (z === "+") imposta(k * 1.25); else if (z === "-") imposta(k / 1.25); };
+  const pt = new Map(); let d0 = 0, k0 = 1;
+  area.addEventListener("pointerdown", e => {
+    area.setPointerCapture(e.pointerId); pt.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pt.size === 2) { const [a, b] = [...pt.values()]; d0 = Math.hypot(a.x - b.x, a.y - b.y) || 1; k0 = k; }
+  });
+  area.addEventListener("pointermove", e => {
+    const p = pt.get(e.pointerId); if (!p) return;
+    if (pt.size === 1) { area.scrollLeft -= e.clientX - p.x; area.scrollTop -= e.clientY - p.y; }
+    p.x = e.clientX; p.y = e.clientY;
+    if (pt.size === 2) { const [a, b] = [...pt.values()], r = area.getBoundingClientRect(); imposta(k0 * Math.hypot(a.x - b.x, a.y - b.y) / d0, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); }
+  });
+  const su = e => { pt.delete(e.pointerId); if (pt.size === 1) { k0 = k; } };
+  area.addEventListener("pointerup", su); area.addEventListener("pointercancel", su);
+  area.addEventListener("wheel", e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const r = area.getBoundingClientRect(); imposta(k * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - r.left, e.clientY - r.top); }, {passive: false});
+  adatta();
+}
+document.addEventListener("click", e => { const z = e.target.closest(".zoom-b"); if (z) ingrandisci(z.parentElement); });
+document.addEventListener("dblclick", e => { const z = e.target.closest(".preview,.diagram"); if (z && e.target.closest("svg")) ingrandisci(z); });
 const caricati = {};
 function script(src) {
   return caricati[src] ||= new Promise((ok, ko) => {
@@ -587,7 +731,7 @@ async function disegna(el, codice) {
     await mermaidPronto();
     const id = "mm" + (++mmN);
     const {svg} = await mermaid.render(id, codice);
-    el.innerHTML = svg;
+    el.innerHTML = svg + '<button type="button" class="zoom-b" title="ingrandisci (anche con doppio clic)">⤢</button>';
   } catch (e) {
     $$('[id^="dmm"]').forEach(x => x.remove());
     el.innerHTML = '<div class="err">Non riesco a disegnare il diagramma (' + esc(e.message || e) + '). Senza connessione il disegno non funziona, ma il lavoro resta salvato.</div>';
@@ -1038,14 +1182,15 @@ function aperta(v) {
   tasti = null;
   const b = bozza(v.id, v);
   const tools = ORDINE_TOOL[v.tipo];
-  if (!tools.includes(b.tab)) b.tab = tools[0];
+  const schede = v.tipo === "storia" ? ["quadro", ...tools] : tools;
+  if (!schede.includes(b.tab)) b.tab = tools[0];
   const metodo = v.tipo === "storia" ? D.guida.find(g => /modella/i.test(g.titolo)) : null;
   const main = $("#main");
   main.classList.add("lab");
   const testoQ = (v.testo ? `<div class="q-text">${v.testo}</div>` : "")
     + (v.tipo === "storia" ? `<div class="q-text">${v.contesto || ""}</div>` : "")
     + notaSezione(v);
-  main.innerHTML = `<div class="lab-g ${S.set.labChiuso ? "chiuso" : ""}" id="lab" style="--sx:${S.set.labSx || 42}%">
+  main.innerHTML = `<div class="lab-g ${S.set.labChiuso ? "chiuso" : ""}" id="lab" style="--sx:${S.set.labSx || 42}%;--sy:${S.set.labSy || 36}%">
     <section class="ws pane pane-l">
       <div class="pane-h">${testata(v)}
         <h2 class="q" title="clic per vedere tutto il titolo">${v.tipo === "storia" ? esc(v.gruppo.replace(/^Scritto\s+/, "")) + " — " : ""}${v.titolo}</h2>
@@ -1064,11 +1209,11 @@ function aperta(v) {
       </div>
       <div class="pane-f" id="lfoot" hidden></div>
     </section>
-    <div class="splitter" id="split" title="trascina per allargare o stringere · doppio clic per tornare a metà"><i></i></div>
+    <div class="splitter" id="split" title="trascina per allargare o stringere · doppio clic per tornare a metà" aria-label="divisorio"><i></i></div>
     <section class="ws pane pane-r">
       <div class="ws-tabs" id="wtabs"></div>
       <div class="ws-act">
-        <button class="btn sm ghost" id="lchiudi" title="nascondi o mostra il riquadro del testo">${S.set.labChiuso ? "⇥ Testo" : "⇤"}</button>
+        <button class="btn sm ghost" id="lchiudi" title="nascondi o mostra il riquadro del testo, per avere più spazio per lavorare">${S.set.labChiuso ? "📄 Mostra testo" : "⛶ Più spazio"}</button>
         ${v.punti && v.punti.length ? '<button class="btn" id="ctl" title="cerca nel tuo lavoro i punti chiave della soluzione, senza mostrarla">✓ Controlla</button>' : ""}
         <button class="btn" id="cla" title="copia domanda, soluzione e il tuo lavoro e apre claude.ai">Chiedi a Claude</button>
         <button class="btn pri" id="sol">Mostra la soluzione</button>
@@ -1098,32 +1243,43 @@ function aperta(v) {
   /* nascondi / mostra il testo e larghezza trascinabile */
   const chiudi = c => {
     lab.classList.toggle("chiuso", c); S.set.labChiuso = c; salva();
-    $("#lchiudi").textContent = c ? "⇥ Testo" : "⇤";
+    $("#lchiudi").textContent = c ? "📄 Mostra testo" : "⛶ Più spazio";
   };
   $("#lchiudi").onclick = () => chiudi(!lab.classList.contains("chiuso"));
   const sp = $("#split");
+  /* tablet in verticale: il divisorio è orizzontale e si trascina in altezza */
+  const inAltezza = () => matchMedia("(min-width:600px) and (max-width:899px)").matches;
   sp.onpointerdown = e => {
     if (lab.classList.contains("chiuso")) return chiudi(false);
+    e.preventDefault();
     sp.setPointerCapture(e.pointerId); sp.classList.add("drag");
-    const r = lab.getBoundingClientRect();
-    sp.onpointermove = m => { const x = Math.min(70, Math.max(22, 100 * (m.clientX - r.left) / r.width)); lab.style.setProperty("--sx", x.toFixed(1) + "%"); S.set.labSx = +x.toFixed(1); };
-    sp.onpointerup = () => { sp.onpointermove = sp.onpointerup = null; sp.classList.remove("drag"); salva(); };
+    const r = lab.getBoundingClientRect(), alto = inAltezza();
+    sp.onpointermove = m => {
+      if (alto) { const y = Math.min(75, Math.max(14, 100 * (m.clientY - r.top) / r.height)); lab.style.setProperty("--sy", y.toFixed(1) + "%"); S.set.labSy = +y.toFixed(1); }
+      else { const x = Math.min(70, Math.max(22, 100 * (m.clientX - r.left) / r.width)); lab.style.setProperty("--sx", x.toFixed(1) + "%"); S.set.labSx = +x.toFixed(1); }
+    };
+    sp.onpointerup = sp.onpointercancel = () => { sp.onpointermove = sp.onpointerup = sp.onpointercancel = null; sp.classList.remove("drag"); salva(); };
   };
-  sp.ondblclick = () => { S.set.labSx = 50; lab.style.setProperty("--sx", "50%"); salva(); };
+  sp.ondblclick = () => { if (inAltezza()) { S.set.labSy = 36; lab.style.setProperty("--sy", "36%"); } else { S.set.labSx = 50; lab.style.setProperty("--sx", "50%"); } salva(); };
   misuraLab();
   /* riquadro di destra: strumenti */
   const tabs = () => {
-    $("#wtabs").innerHTML = tools.map(t => `<button data-t="${t}" class="${b.tab === t ? "on" : ""}">${TOOLS[t].nome}${TOOLS[t].pieno(b.d[t]) ? '<span class="pt" title="contiene lavoro"></span>' : ""}</button>`).join("");
+    $("#wtabs").innerHTML = schede.map(t => t === "quadro"
+      ? `<button data-t="quadro" class="${b.tab === t ? "on" : ""}" title="tutti i tuoi modelli in una schermata">🗺 Quadro</button>`
+      : `<button data-t="${t}" class="${b.tab === t ? "on" : ""}">${TOOLS[t].nome}${TOOLS[t].pieno(b.d[t]) ? '<span class="pt" title="contiene lavoro"></span>' : ""}</button>`).join("");
+    $("#wtabs button.on")?.scrollIntoView({block: "nearest", inline: "nearest"});
   };
   const apri = () => {
     tabs();
     const vecchio = $("#wbody"), nuovo = vecchio.cloneNode(false);
     vecchio.replaceWith(nuovo);
+    if (b.tab === "quadro") return quadro($("#wbody"), b, tools);
     const t = TOOLS[b.tab];
     b.d[b.tab] ||= t.nuovo();
     t.render($("#wbody"), b.d[b.tab], () => { b.t = Date.now(); salvaBozza(); }, v);
   };
   $("#wtabs").onclick = e => { const x = e.target.closest("[data-t]"); if (!x) return; b.tab = x.dataset.t; salva(); apri(); };
+  LAB.apriTool = t => { b.tab = t; salva(); apri(); };
   apri();
   $("#prec") && ($("#prec").onclick = () => { if (!confirm("Sostituire il lavoro attuale con il tentativo precedente?")) return; S.dr[v.id] = JSON.parse(JSON.stringify(S.last[v.id])); S.dr[v.id].t = Date.now(); salva(); aperta(v); });
   $("#svuota").onclick = () => { if (!confirm("Cancellare il lavoro di questo esercizio?")) return; S.dr[v.id] = {tab: b.tab, d: {}, t: Date.now()}; salva(); aperta(v); };
@@ -1147,10 +1303,55 @@ function aperta(v) {
     mostra("sol");
     $("#grades").onclick = e => { const x = e.target.closest("[data-g]"); if (x) { salva(); chiudiVoce(v.id, x.dataset.g); } };
     $("#nonval").onclick = () => { salva(); if (SES && SES.modo !== "singola") { SES.coda.push(v.id); prossima(); } else { SES = null; vai("elenco"); } };
-    if (window.innerWidth < 900) lab.scrollIntoView({behavior: "smooth", block: "start"});
+    if (window.innerWidth < 600) lab.scrollIntoView({behavior: "smooth", block: "start"});
   };
 }
 let LAB = null;
+/* quadro d'insieme: ogni strumento con un riassunto e la sua anteprima, per vedere il modello tutto insieme */
+function quadro(el, b, tools) {
+  const d = b.d, n = (x, s, p) => x + " " + (x === 1 ? s : p), pieni = x => (x || []).filter(y => (y.n || "").trim()).length;
+  const INFO = {
+    classi: x => [n(pieni(x.classi), "classe", "classi"), n(x.rel.filter(r => r.a && r.b).length, "relazione", "relazioni"), x.ogg.length ? n(x.ogg.length, "oggetto", "oggetti") : ""],
+    attivita: x => [n(x.nodi.length, "nodo", "nodi"), n(x.archi.filter(a => a.a && a.b).length, "arco", "archi")],
+    usecase: x => [n(pieni(x.attori), "attore", "attori"), n(pieni(x.casi), "caso", "casi"), n(x.rel.filter(r => r.a && r.b).length, "relazione", "relazioni")],
+    storie: x => { const p = x.s.filter(y => (y.v || "").trim()); return [n(p.length, "storia", "storie"), p.length ? p.filter(y => (y.c || "").trim()).length + " con criterio" : ""]; },
+    crc: x => [n(pieni(x.c), "scheda", "schede")],
+    testo: x => [n(x.t.trim().split(/\s+/).length, "parola", "parole")],
+    codice: x => [n(x.src.trim().split("\n").length, "riga", "righe")],
+    calcoli: x => [n(righe(x.t).length, "riga", "righe")],
+  };
+  const fatti = tools.filter(t => TOOLS[t].pieno(d[t])).length;
+  el.innerHTML = `<p class="tool-help">Tutto il tuo modello in una schermata (${fatti} ${fatti === 1 ? "strumento usato" : "strumenti usati"} su ${tools.length}).
+    Tocca <b>⤢</b> su un diagramma per vederlo a tutto schermo, <b>Modifica</b> per lavorarci.</p>
+    ${fatti ? "" : '<p class="muted" style="text-align:center;padding:18px 0 6px">Non hai ancora iniziato: scegli da dove partire.</p>'}
+    <div class="quadro">${tools.filter(t => TOOLS[t].pieno(d[t])).map(t => `<section class="q-card"><div class="q-h"><b>${TOOLS[t].nome}</b><span class="muted">${INFO[t](d[t]).filter(Boolean).join(" · ")}</span>
+        <button class="btn sm" data-apri="${t}">✎ Modifica</button></div><div class="q-b" data-q="${t}"></div></section>`).join("")}</div>
+    ${fatti < tools.length ? `<div class="sect-t" style="margin-top:14px">${fatti ? "Ancora vuoti" : ""}</div><div class="row">${tools.filter(t => !TOOLS[t].pieno(d[t])).map(t => `<button class="btn sm ghost" data-apri="${t}">+ ${TOOLS[t].nome}</button>`).join("")}</div>` : ""}`;
+  for (const box of $$("[data-q]", el)) {
+    const t = box.dataset.q, x = d[t];
+    if (t === "classi" || t === "attivita" || t === "usecase") {
+      box.innerHTML = '<div class="preview"></div>';
+      disegna($(".preview", box), t === "classi" ? mermaidClassi(x) : t === "attivita" ? mermaidAttivita(x) : mermaidUseCase(x));
+    } else if (t === "storie") box.innerHTML = x.s.filter(y => (y.v || "").trim()).map(y => `<div class="story-card"><b>Come</b> ${esc(y.r || "…")}, <b>voglio</b> ${esc(y.v)}, <b>per</b> ${esc(y.p || "…")}.${y.sp ? ` <span class="badge">${esc(y.sp)} SP</span>` : ""}${(y.c || "").trim() ? `<div class="muted" style="font-size:13px;margin-top:3px"><i>Criterio:</i> ${esc(y.c)}</div>` : ""}</div>`).join("");
+    else if (t === "crc") box.innerHTML = x.c.filter(y => (y.n || "").trim()).map(y => `<div class="crc"><div class="crc-t">${esc(y.n)}</div><div><b>Responsabilità:</b> ${righe(y.r).map(esc).join("; ")}</div><div><b>Collaboratori:</b> ${righe((y.k || "").replace(/,/g, "\n")).map(esc).join(", ")}</div></div>`).join("");
+    else if (t === "codice") { box.innerHTML = `<pre class="code"><code class="language-${x.lang === "cpp" ? "cpp" : x.lang === "java" ? "java" : "python"}">${esc(x.src)}</code></pre>`; abbellisci(box); }
+    else box.innerHTML = `<div class="q-txt">${esc(x.t)}</div>`;
+  }
+  el.onclick = e => { const a = e.target.closest("[data-apri]"); if (a && LAB && LAB.apriTool) LAB.apriTool(a.dataset.apri); };
+}
+/* intestazione comune degli editor di diagrammi: scelta della vista */
+const DGV = [["ed", "✎ Modifica"], ["both", "◫ Entrambi"], ["pv", "👁 Anteprima"]];
+function dgInizio() {
+  const m = S.set.dgVista || "both";
+  return `<div class="dg-bar" role="group" aria-label="vista">${DGV.map(([k, t]) => `<button type="button" class="${m === k ? "on" : ""}" data-dgv="${k}">${t}</button>`).join("")}</div><div class="dg dgv-${m}">`;
+}
+document.addEventListener("click", e => {
+  const x = e.target.closest("[data-dgv]"); if (!x) return;
+  S.set.dgVista = x.dataset.dgv; salva();
+  const bar = x.parentElement, dg = bar.nextElementSibling;
+  $$("[data-dgv]", bar).forEach(y => y.classList.toggle("on", y === x));
+  if (dg && dg.classList.contains("dg")) dg.className = "dg dgv-" + S.set.dgVista;
+});
 /* il banco occupa esattamente lo spazio sotto l'intestazione: la pagina non scorre, scorrono i due riquadri */
 function misuraLab() {
   const lab = $("#lab"), h = $("header.top");
@@ -1393,7 +1594,7 @@ TOOLS.testo = {
     el.innerHTML = `<p class="tool-help">Scrivi la risposta come la scriveresti all'esame: definizioni, struttura, la frase che fa punti.</p>
       <textarea id="tt" style="min-height:260px" placeholder="La tua risposta…">${esc(d.t)}</textarea><div class="muted" id="wc" style="font-size:12.5px;text-align:right"></div>`;
     const ta = $("#tt", el), wc = () => $("#wc", el).textContent = (d.t.trim() ? d.t.trim().split(/\s+/).length : 0) + " parole";
-    ta.oninput = () => { d.t = ta.value; wc(); salvaB(); }; wc(); ta.focus();
+    ta.oninput = () => { d.t = ta.value; wc(); salvaB(); }; wc(); if (!TOCCO) ta.focus();   // sul tablet non apro la tastiera da sola
   }
 };
 
@@ -1624,33 +1825,61 @@ TOOLS.classi = {
       salvaB(); disegnaTutto();
       if (add) { const ult = $$(add === "classe" ? "[data-l=classi][data-k=n]" : add === "rel" ? "[data-l=rel][data-k=a]" : "[data-l=ogg][data-k=n]", el).pop(); ult && ult.focus(); }
     };
+    /* le textarea crescono con il contenuto: niente barre di scorrimento dentro le schede */
+    const cresci = t => { t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; };
+    const nRighe = (s, uno, piu) => { const k = righe(s).length; return k + " " + (k === 1 ? uno : piu); };
+    const FRASE = {gen: "è un", real: "implementa", comp: "è composta da", agg: "raccoglie", ass: "", dip: "usa"};
+    const conMolt = t => ["ass", "comp", "agg"].includes(t);
     const disegnaTutto = () => {
-      const nomi = [["", "—"], ...d.classi.map(c => (c.n || "").trim()).filter(Boolean).map(n => [n, n])];
-      el.innerHTML = `<div class="dg"><div class="dg-ed"><p class="tool-help">Sostantivi → classi, verbi → metodi. “È un” → generalizzazione, “fatto di, muore con” → composizione, “raccoglie, sopravvive” → aggregazione, il resto associazione con molteplicità.</p>
-      <div class="sect-t">Classi <button class="btn sm" data-add="classe">+ classe</button></div>
-      ${d.classi.map((c, i) => `<div class="ed-row g-class">
-          <input type="text" data-l="classi" data-i="${i}" data-k="n" data-ristr value="${esc(c.n)}" placeholder="NomeClasse">
-          <label class="ck"><input type="checkbox" data-l="classi" data-i="${i}" data-k="abs" ${c.abs ? "checked" : ""}>astratta</label>
-          <button class="btn sm ghost del" data-del="classi:${i}" title="elimina">✕</button>
-          <textarea data-l="classi" data-i="${i}" data-k="attr" placeholder="attributi, uno per riga (nome: tipo)" style="grid-column:1/-1">${esc(c.attr)}</textarea>
-          <textarea data-l="classi" data-i="${i}" data-k="met" placeholder="metodi, uno per riga: sposare(p: Porta)" style="grid-column:1/-1">${esc(c.met)}</textarea>
-        </div>`).join("")}
-      <div class="sect-t">Relazioni <button class="btn sm" data-add="rel">+ relazione</button></div>
-      ${d.rel.length ? "" : '<p class="muted" style="font-size:13px;margin:0">Nessuna relazione.</p>'}
-      ${d.rel.map((r, i) => `<div class="ed-row g-rel">
-          <select data-l="rel" data-i="${i}" data-k="a">${opzioni(nomi, r.a)}</select>
-          <select data-l="rel" data-i="${i}" data-k="t" style="grid-column:span 2">${opzioni(RELAZIONI, r.t)}</select>
-          <select data-l="rel" data-i="${i}" data-k="b">${opzioni(nomi, r.b)}</select>
-          <input type="text" data-l="rel" data-i="${i}" data-k="l" value="${esc(r.l)}" placeholder="nome / ruolo">
-          <input type="text" data-l="rel" data-i="${i}" data-k="ma" value="${esc(r.ma)}" placeholder="molt. lato A">
-          <input type="text" data-l="rel" data-i="${i}" data-k="mb" value="${esc(r.mb)}" placeholder="molt. lato B">
-          <button class="btn sm ghost del" data-del="rel:${i}">✕</button></div>`).join("")}
-      <div class="sect-t">Oggetti (istanze della storia) <button class="btn sm" data-add="ogg">+ oggetto</button></div>
-      ${d.ogg.map((o, i) => `<div class="ed-row g-rel">
-          <input type="text" data-l="ogg" data-i="${i}" data-k="n" value="${esc(o.n)}" placeholder="laVolpe">
-          <select data-l="ogg" data-i="${i}" data-k="c">${opzioni(nomi, o.c)}</select>
-          <input type="text" data-l="ogg" data-i="${i}" data-k="v" value="${esc(o.v)}" placeholder="valori: colore = rosso" style="grid-column:span 2">
-          <button class="btn sm ghost del" data-del="ogg:${i}">✕</button></div>`).join("")}
+      const nomi = [["", "— scegli —"], ...d.classi.map(c => (c.n || "").trim()).filter(Boolean).map(n => [n, n])];
+      const vista = d.vista || "classi", nCl = nomi.length - 1;
+      const sezioni = {
+        classi: `<div class="cl-add"><input type="text" id="cnew" placeholder="Nuove classi, separate da virgole: Porto, Porta, Viola" enterkeyhint="done"><button class="btn sm pri" id="cnewb">+ Aggiungi</button></div>
+          ${d.classi.length > 1 ? `<div class="row" style="gap:4px;margin:0 0 6px;justify-content:flex-end"><button class="btn sm ghost" data-tutte="z">▸ comprimi tutte</button><button class="btn sm ghost" data-tutte="">▾ espandi tutte</button></div>` : ""}
+          ${d.classi.map((c, i) => `<div class="ed-row cls ${c.z ? "z" : ""}">
+            <div class="cls-h">
+              <button type="button" class="mini-b" data-tog="${i}" title="${c.z ? "espandi" : "comprimi"}">${c.z ? "▸" : "▾"}</button>
+              <input type="text" data-l="classi" data-i="${i}" data-k="n" value="${esc(c.n)}" placeholder="NomeClasse" enterkeyhint="next">
+              ${c.z ? `<span class="cls-info">${nRighe(c.attr, "attr.", "attr.")} · ${nRighe(c.met, "met.", "met.")}</span>` : ""}
+              <label class="ck" title="classe astratta"><input type="checkbox" data-l="classi" data-i="${i}" data-k="abs" ${c.abs ? "checked" : ""}>astr.</label>
+              <button type="button" class="mini-b" data-mv="${i}:-1" title="sposta su" ${i ? "" : "disabled"}>↑</button>
+              <button type="button" class="mini-b" data-mv="${i}:1" title="sposta giù" ${i < d.classi.length - 1 ? "" : "disabled"}>↓</button>
+              <button type="button" class="mini-b del" data-del="classi:${i}" title="elimina la classe">✕</button>
+            </div>
+            <div class="cls-b">
+              <label>Attributi <span>uno per riga · nome: tipo</span><textarea data-l="classi" data-i="${i}" data-k="attr" placeholder="colore: str">${esc(c.attr)}</textarea></label>
+              <label>Metodi <span>uno per riga · i verbi del testo</span><textarea data-l="classi" data-i="${i}" data-k="met" placeholder="sposare(p: Porta)">${esc(c.met)}</textarea></label>
+            </div></div>`).join("")}
+          <button class="btn sm" data-add="classe">+ classe vuota</button>`,
+        rel: `${nCl < 2 ? '<p class="muted" style="font-size:13px">Prima aggiungi almeno due classi nella scheda «Classi».</p>' : ""}
+          <p class="tool-help" style="margin-top:0">“È un” → generalizzazione · “fatto di, muore con” → composizione · “raccoglie, sopravvive” → aggregazione · il resto associazione con nome e molteplicità.</p>
+          ${d.rel.map((r, i) => `<div class="ed-row rel">
+            <div class="rel-1">
+              <select data-l="rel" data-i="${i}" data-k="a" aria-label="classe A">${opzioni(nomi, r.a)}</select>
+              <select data-l="rel" data-i="${i}" data-k="t" data-ristr class="rt" aria-label="tipo">${opzioni(RELAZIONI.map(([k, t]) => [k, t.split(":")[0]]), r.t)}</select>
+              <select data-l="rel" data-i="${i}" data-k="b" aria-label="classe B">${opzioni(nomi, r.b)}</select>
+              <button type="button" class="mini-b del" data-del="rel:${i}" title="elimina la relazione">✕</button>
+            </div>
+            ${conMolt(r.t) || r.t === "dip" ? `<div class="rel-2">
+              <input type="text" data-l="rel" data-i="${i}" data-k="l" value="${esc(r.l)}" placeholder="${r.t === "ass" ? "nome (verbo o ruolo)" : "nome (facoltativo)"}" class="rl">
+              ${conMolt(r.t) ? `<input type="text" data-l="rel" data-i="${i}" data-k="ma" value="${esc(r.ma)}" placeholder="molt. ${esc(r.a || "A")}">
+              <input type="text" data-l="rel" data-i="${i}" data-k="mb" value="${esc(r.mb)}" placeholder="molt. ${esc(r.b || "B")}">` : ""}
+            </div>` : ""}
+            ${r.a && r.b ? `<div class="rel-f">${esc(r.a)} ${r.t === "ass" ? `<i>${esc(r.l || "—")}</i>` : FRASE[r.t]} ${esc(r.b)}</div>` : ""}
+          </div>`).join("")}
+          <button class="btn sm" data-add="rel">+ relazione</button>`,
+        ogg: `<p class="tool-help" style="margin-top:0">Gli oggetti concreti della storia (la volpe, il porto…), ognuno istanza di una classe.</p>
+          ${d.ogg.map((o, i) => `<div class="ed-row rel"><div class="rel-1">
+            <input type="text" data-l="ogg" data-i="${i}" data-k="n" value="${esc(o.n)}" placeholder="laVolpe">
+            <select data-l="ogg" data-i="${i}" data-k="c" aria-label="classe">${opzioni(nomi, o.c)}</select>
+            <button type="button" class="mini-b del" data-del="ogg:${i}" title="elimina">✕</button></div>
+            <div class="rel-2"><input type="text" data-l="ogg" data-i="${i}" data-k="v" value="${esc(o.v)}" placeholder="valori: colore = rosso" class="rl"></div></div>`).join("")}
+          <button class="btn sm" data-add="ogg">+ oggetto</button>`,
+      };
+      const conta = {classi: nCl, rel: d.rel.length, ogg: d.ogg.length};
+      el.innerHTML = `${dgInizio()}<div class="dg-ed">
+      <div class="cl-tabs">${[["classi", "Classi"], ["rel", "Relazioni"], ["ogg", "Oggetti"]].map(([k, t]) => `<button type="button" data-cv="${k}" class="${vista === k ? "on" : ""}">${t}<span class="nb">${conta[k]}</span></button>`).join("")}</div>
+      ${sezioni[vista]}
       </div><div class="dg-pv">
       <div class="preview" id="cprev"></div>
       <ul class="lint" id="clint"></ul>
@@ -1658,6 +1887,7 @@ TOOLS.classi = {
       <div class="row" style="margin-top:8px"><button class="btn sm" id="topy">Mostra come codice Python</button></div>
       <pre class="code" id="py" style="display:none"></pre></div></div>`;
       $("#cprev", el).innerHTML = '<div class="muted" style="padding:14px">Disegno…</div>';
+      $$(".cls-b textarea", el).forEach(t => { if (t.offsetParent) cresci(t); });
       disegnaD(); oggetti();
       $("#topy", el).onclick = () => { const p = $("#py", el); p.style.display = p.style.display ? "" : "none"; p.innerHTML = '<code class="language-python">' + esc(pythonDaClassi(d)) + "</code>"; p.querySelector("code").dataset.hl = ""; abbellisci(p.parentElement); };
     };
@@ -1665,7 +1895,40 @@ TOOLS.classi = {
       const og = d.ogg.filter(o => o.n || o.c);
       $("#cogg", el).innerHTML = og.length ? `<div class="sect-t">Diagramma degli oggetti</div><div class="chips">${og.map(o => `<div class="crc" style="width:auto;min-width:150px;text-align:center"><u>${esc(o.n)} : ${esc(o.c)}</u>${o.v ? `<div style="font-size:12.5px;text-align:left;border-top:1px solid #c9c09a;margin-top:4px">${esc(o.v)}</div>` : ""}</div>`).join("")}</div>` : "";
     };
-    lega(el, d, t => { salvaB(); disegnaD(); if (t.dataset.l === "ogg") oggetti(); }, ridisegna);
+    const aggiungiClassi = () => {
+      const inp = $("#cnew", el), nuovi = inp.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+      if (!nuovi.length) return inp.focus();
+      d.classi = d.classi.filter(c => (c.n || "").trim() || (c.attr || "").trim() || (c.met || "").trim());   // via le classi vuote
+      const esist = new Set(d.classi.map(c => (c.n || "").trim()));
+      nuovi.forEach(n => { if (!esist.has(n)) { d.classi.push({n, attr: "", met: ""}); esist.add(n); } });
+      salvaB(); disegnaTutto(); $("#cnew", el).focus();
+    };
+    el.addEventListener("click", e => {
+      const x = e.target.closest("[data-cv],[data-tog],[data-mv],[data-tutte],#cnewb"); if (!x) return;
+      if (x.id === "cnewb") return aggiungiClassi();
+      if (x.dataset.cv) d.vista = x.dataset.cv;
+      else if (x.dataset.tog !== undefined) { const c = d.classi[+x.dataset.tog]; c.z = !c.z; }
+      else if (x.dataset.mv) { const [i, s] = x.dataset.mv.split(":").map(Number), j = i + s; if (j < 0 || j >= d.classi.length) return; [d.classi[i], d.classi[j]] = [d.classi[j], d.classi[i]]; }
+      else if (x.dataset.tutte !== undefined) d.classi.forEach(c => c.z = !!x.dataset.tutte);
+      salvaB(); disegnaTutto();
+    });
+    el.addEventListener("keydown", e => {
+      if (e.key !== "Enter") return;
+      const t = e.target;
+      if (t.id === "cnew") { e.preventDefault(); aggiungiClassi(); }
+      else if (t.dataset.l === "classi" && t.dataset.k === "n") { e.preventDefault(); $(`[data-l=classi][data-i="${t.dataset.i}"][data-k=attr]`, el)?.focus(); }
+    });
+    /* rinominare una classe aggiorna relazioni e oggetti che la usano */
+    el.addEventListener("focusin", e => { const t = e.target; if (t.dataset.l === "classi" && t.dataset.k === "n") t.dataset.vecchio = t.value.trim(); });
+    el.addEventListener("change", e => {
+      const t = e.target; if (t.dataset.l !== "classi" || t.dataset.k !== "n") return;
+      const da = t.dataset.vecchio, a = t.value.trim(); t.dataset.vecchio = a;
+      if (!da || !a || da === a) return;
+      d.rel.forEach(r => { if (r.a === da) r.a = a; if (r.b === da) r.b = a; });
+      d.ogg.forEach(o => { if (o.c === da) o.c = a; });
+      salvaB(); disegnaD();
+    });
+    lega(el, d, t => { if (t.tagName === "TEXTAREA") cresci(t); salvaB(); disegnaD(); if (t.dataset.l === "ogg") oggetti(); }, ridisegna);
     disegnaTutto();
   }
 };
@@ -1729,7 +1992,7 @@ TOOLS.attivita = {
     const disegnaTutto = () => {
       const sel = [["", "—"], ...d.nodi.map(n => [n.id, nome(n)])];
       const ult = d.ultimo && d.nodi.some(n => n.id === d.ultimo) ? d.ultimo : (d.nodi[d.nodi.length - 1] || {}).id;
-      el.innerHTML = `<div class="dg"><div class="dg-ed"><p class="tool-help">Aggiungi i nodi in ordine: ognuno viene collegato al nodo scelto in “collega da”. Rami paralleli: fork … join. Alternative: decisione con guardie … merge. Un ciclo rientra in un merge.</p>
+      el.innerHTML = `${dgInizio()}<div class="dg-ed"><p class="tool-help">Aggiungi i nodi in ordine: ognuno viene collegato al nodo scelto in “collega da”. Rami paralleli: fork … join. Alternative: decisione con guardie … merge. Un ciclo rientra in un merge.</p>
       <div class="row" style="margin-bottom:6px">
         <span style="font-size:13px">Aggiungi:</span>
         ${NODI.slice(1).map(([t, n]) => `<button class="btn sm" data-add="n:${t}">${n}</button>`).join("")}
@@ -1760,27 +2023,28 @@ TOOLS.attivita = {
 };
 
 /* --- casi d'uso */
+function mermaidUseCase(d) {
+  const nodo = n => { const a = d.attori.findIndex(x => (x.n || "").trim() === n); if (a >= 0) return "A" + a; const c = d.casi.findIndex(x => (x.n || "").trim() === n); return c >= 0 ? "U" + c : null; };
+  if (!d.casi.some(c => (c.n || "").trim()) && !d.attori.some(a => (a.n || "").trim())) return "";
+  const out = ["flowchart LR", "classDef att fill:none,stroke:none,color:#222", "classDef uc fill:#e4f4fd,stroke:#8dbfe0,color:#3d3350"];
+  d.attori.forEach((a, i) => { if ((a.n || "").trim()) out.push(`A${i}[${mq("🧍\n" + a.n.trim())}]:::att`); });
+  out.push(`subgraph SIS[${mq(d.sis || "Sistema")}]`, "direction TB");
+  d.casi.forEach((c, i) => { if ((c.n || "").trim()) out.push(`U${i}([${mq(c.n.trim())}]):::uc`); });
+  out.push("end");
+  d.rel.forEach(r => {
+    const a = nodo((r.a || "").trim()), b = nodo((r.b || "").trim()); if (!a || !b) return;
+    if (r.t === "inc") out.push(`${a} -.->|"«include»"| ${b}`);
+    else if (r.t === "ext") out.push(`${a} -.->|"«extend»"| ${b}`);
+    else if (r.t === "gen") out.push(`${a} -->|"è un"| ${b}`);
+    else out.push(`${a} --- ${b}`);
+  });
+  return out.join("\n");
+}
 TOOLS.usecase = {
   nome: "Casi d'uso", nuovo: () => ({sis: "Sistema", attori: [{n: ""}], casi: [{n: ""}], rel: []}),
   pieno: d => d && (d.casi.some(c => (c.n || "").trim()) || d.rel.length),
   render(el, d, salvaB) {
-    const nodo = n => { const a = d.attori.findIndex(x => (x.n || "").trim() === n); if (a >= 0) return "A" + a; const c = d.casi.findIndex(x => (x.n || "").trim() === n); return c >= 0 ? "U" + c : null; };
-    const codice = () => {
-      if (!d.casi.some(c => (c.n || "").trim()) && !d.attori.some(a => (a.n || "").trim())) return "";
-      const out = ["flowchart LR", "classDef att fill:none,stroke:none,color:#222", "classDef uc fill:#e4f4fd,stroke:#8dbfe0,color:#3d3350"];
-      d.attori.forEach((a, i) => { if ((a.n || "").trim()) out.push(`A${i}[${mq("🧍\n" + a.n.trim())}]:::att`); });
-      out.push(`subgraph SIS[${mq(d.sis || "Sistema")}]`, "direction TB");
-      d.casi.forEach((c, i) => { if ((c.n || "").trim()) out.push(`U${i}([${mq(c.n.trim())}]):::uc`); });
-      out.push("end");
-      d.rel.forEach(r => {
-        const a = nodo((r.a || "").trim()), b = nodo((r.b || "").trim()); if (!a || !b) return;
-        if (r.t === "inc") out.push(`${a} -.->|"«include»"| ${b}`);
-        else if (r.t === "ext") out.push(`${a} -.->|"«extend»"| ${b}`);
-        else if (r.t === "gen") out.push(`${a} -->|"è un"| ${b}`);
-        else out.push(`${a} --- ${b}`);
-      });
-      return out.join("\n");
-    };
+    const codice = () => mermaidUseCase(d);
     const disegnaD = debounce(() => { disegna($("#uprev", el), codice()); controlla(); }, 500);
     const controlla = () => {
       const av = [], att = new Set(d.attori.map(a => (a.n || "").trim()).filter(Boolean));
@@ -1798,7 +2062,7 @@ TOOLS.usecase = {
     };
     const tutto = () => {
       const tutti = [["", "—"], ...d.attori.map(a => (a.n || "").trim()).filter(Boolean).map(n => [n, "🧍 " + n]), ...d.casi.map(c => (c.n || "").trim()).filter(Boolean).map(n => [n, "◯ " + n])];
-      el.innerHTML = `<div class="dg"><div class="dg-ed"><p class="tool-help">Attori fuori dal confine del sistema, casi d'uso come verbo + oggetto (“Tentare la cattura”). <b>include</b>: comportamento comune sempre eseguito; <b>extend</b>: variante opzionale, freccia dall'estensione al caso base.</p>
+      el.innerHTML = `${dgInizio()}<div class="dg-ed"><p class="tool-help">Attori fuori dal confine del sistema, casi d'uso come verbo + oggetto (“Tentare la cattura”). <b>include</b>: comportamento comune sempre eseguito; <b>extend</b>: variante opzionale, freccia dall'estensione al caso base.</p>
       <div class="ed-row g-two"><label style="font-size:13px">Nome del sistema<input type="text" data-k="sis" value="${esc(d.sis)}"></label></div>
       <div class="g-two" style="display:grid;gap:10px">
         <div><div class="sect-t">Attori <button class="btn sm" data-add="att">+ attore</button></div>
@@ -1967,7 +2231,9 @@ function guida() {
     <div class="tblwrap"><table><tr><th>Esito</th><th>Quando torna</th></tr>
     ${Object.entries(GRADI).map(([k, g]) => `<tr><td><i class="dot d-${k}"></i>${g.nome}</td><td>tra ${durata(S.set.int[k])}</td></tr>`).join("")}</table></div>
     <p>Gli intervalli si cambiano in <b>⚙ Impostazioni</b>. Nelle <b>chiuse</b> l'esito lo propone il quiz (giusta, sbagliata, o senza risposta con “Non lo so”); puoi correggerlo prima di andare avanti, per esempio se hai tirato a indovinare.
-    Nelle <b>aperte</b> e nelle <b>storie</b> lavori con gli strumenti (testo, codice eseguibile in Python, calcoli, diagramma delle classi, diagramma di attività, casi d'uso, user story, schede CRC), poi apri la soluzione, la confronti e scegli tu l'esito.</p>
+    Nelle <b>aperte</b> e nelle <b>storie</b> lavori con gli strumenti (testo, codice eseguibile in Python, calcoli, diagramma delle classi, diagramma di attività, casi d'uso, user story, schede CRC), poi apri la soluzione, la confronti e scegli tu l'esito.
+    Nelle storie la scheda <b>🗺 Quadro</b> mostra tutti i tuoi modelli insieme; nei diagrammi puoi scegliere <b>Modifica / Entrambi / Anteprima</b> e con <b>⤢</b> (o doppio clic) aprirli a tutto schermo con lo zoom.
+    Su tablet in verticale il testo sta sopra e il lavoro sotto: trascina il divisorio per cambiare le proporzioni, «⛶ Più spazio» nasconde il testo.</p>
     <p>Le domande che tornano entro un'ora (molto sbagliate, senza risposta) le rivedi nella stessa sessione. Il lavoro sulle aperte resta salvato come bozza; dopo la valutazione lo trovi in “Carica il mio tentativo precedente”.</p>
     <p class="muted">I progressi restano in questo browser, su questo computer. Per spostarli altrove usa Esporta/Importa nelle impostazioni. Formule, diagrammi ed esecuzione del Python richiedono la connessione la prima volta.</p></div>
     ${D.guida.map(g => `<details class="ctx card"><summary>${esc(g.titolo)}</summary>${g.html}</details>`).join("")}`;
